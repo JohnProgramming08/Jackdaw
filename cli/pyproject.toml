@@ -1,0 +1,20 @@
+[project]
+name = "cli"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "JohnProgramming08", email = "dylan08code@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "ruff>=0.17.8",
+    "typer>=0.30.2",
+]
+
+[project.scripts]
+cli = "cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13.0"]
+build-backend = "uv_build"
