@@ -1,6 +1,7 @@
 import logging
 import os
 import shutil
+from enum import Enum
 from pathlib import Path
 
 import typer
@@ -47,14 +48,23 @@ def delete():
         print("[red]Jackdaw project not initialized![/red]")
 
 
+class LoggingLevel(Enum):
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+    CRITICAL = "CRITICAL"
+
+
 @config_app.command()
-def set_username(username: str):
+def set_logging(logging_level: LoggingLevel):
     """
-    Set the username in jackdaw config.
+    Set the logging level of the jackdaw logger from 5 available options:
+    DEBUG, INFO, WARNING, ERROR, CRITICAL. Defaults to INFO.
     """
     try:
         config_data = get_config_data()
-        config_data.username = username
+        config_data.logging_level = logging_level.value
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
         pass

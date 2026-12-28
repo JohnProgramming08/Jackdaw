@@ -11,7 +11,7 @@ logger = logging.getLogger("cli")
 
 
 class ConfigData(BaseModel):
-    username: str | None
+    logging_level: str
 
 
 def get_config_data() -> ConfigData:
@@ -26,7 +26,7 @@ def get_config_data() -> ConfigData:
     try:
         with open(config_path, "r") as file:
             config_dict = json.loads(file.read() or "{}")
-            return ConfigData(username=config_dict.get("username"))
+            return ConfigData(logging_level=config_dict.get("logging_level", "INFO"))
 
     except OSError as e:
         print("[red]Failed to fetch config data from disk.[/red]")
@@ -54,5 +54,5 @@ def write_config_data(data: ConfigData):
         print("[red]Failed to write config data to disk.[/red]")
         logger.error("Failed saving config data")
         if isinstance(e, AssertionError):
-            return AssertionError(e)
-        return OSError(e)
+            raise AssertionError(e)  # noqa: TRY004
+        raise OSError(e)
