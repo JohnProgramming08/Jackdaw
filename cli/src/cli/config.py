@@ -1,14 +1,16 @@
-import json
+import logging
 import os
 import shutil
-from asyncio.log import logger
 from pathlib import Path
 
 import typer
 from rich import print
 
+from .helpers.config import get_config_data, write_config_data
+
 config_app = typer.Typer()
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
+logger = logging.getLogger("cli")
 
 
 @config_app.command()
@@ -19,9 +21,10 @@ def init():
     try:
         os.makedirs(os.path.join(base_dir))
         os.makedirs(os.path.join(base_dir, "jobs/"))
-        os.makedirs(os.path.join(base_dir, "config/"))
         os.makedirs(os.path.join(base_dir, "logs/"))
         with open(os.path.join(base_dir, "cli.logs"), "w"):
+            pass
+        with open(os.path.join(base_dir, "config.json"), "w"):
             pass
 
     except OSError:
@@ -49,19 +52,9 @@ def set_username(username: str):
     """
     Set the username in jackdaw config.
     """
-    config_path = os.path.join(base_dir, "config/user.json")
-    if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
-        return
-
     try:
-        with open(config_path, "w+") as file:
-            config_data = json.loads(file.read() or "{}")
-            config_data["username"] = username
-            data_to_write = json.dumps(config_data)
-            written_chars = file.write(data_to_write)
-            assert written_chars == len(data_to_write)
-            print("[green]Username set in jackdaw config.[green]")
-    except (AssertionError, OSError):
-        print("[red]Failed to save config data to disk[/red]")
-        logger.error("Failed saving username config data")
+        config_data = get_config_data()
+        config_data.username = username
+        write_config_data(config_data)
+    except (AssertionError, OSError, FileNotFoundError):
+        pass

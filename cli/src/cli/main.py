@@ -17,6 +17,7 @@ try:
         style="{",
         datefmt="%Y-%m-%d %H:%M",
     )
+
 except FileNotFoundError:
     pass
 
