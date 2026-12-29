@@ -12,6 +12,7 @@ logger = logging.getLogger("cli")
 
 class ConfigData(BaseModel):
     logging_level: str
+    log_duration: int
 
 
 def get_config_data() -> ConfigData:
@@ -26,7 +27,10 @@ def get_config_data() -> ConfigData:
     try:
         with open(config_path, "r") as file:
             config_dict = json.loads(file.read() or "{}")
-            return ConfigData(logging_level=config_dict.get("logging_level", "INFO"))
+            return ConfigData(
+                logging_level=config_dict.get("logging_level", "INFO"),
+                log_duration=config_dict.get("log_duration", 0),
+            )
 
     except OSError as e:
         print("[red]Failed to fetch config data from disk.[/red]")

@@ -13,32 +13,33 @@ from .config import config_app
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 
 
-def setup_log_file(days: int = 10) -> str:
+def setup_log_file(log_duration: int = 0) -> str:
     todays_logs = datetime.now().strftime("%Y-%m-%d")
     logs_dir = os.path.join(base_dir, "logs/")
     todays_path = os.path.join(logs_dir, todays_logs + ".logs")
     with open(todays_path, "a+"):
         pass
 
-    logs_to_delete = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-    delete_path = os.path.join(logs_dir, logs_to_delete + ".logs")
-    if os.path.exists(delete_path):
-        os.remove(delete_path)
+    if log_duration != 0:  # Log duration of 0 implies logs are permanent
+        filename = (datetime.now() - timedelta(days=log_duration)).strftime("%Y-%m-%d")
+        delete_path = os.path.join(logs_dir, filename + ".logs")
+        if os.path.exists(delete_path):
+            os.remove(delete_path)
 
     return todays_path
 
 
 if os.path.exists(base_dir):  # Avoid a double error message to stdout
-    level = get_config_data().logging_level
+    config_data = get_config_data()
 
     logging.basicConfig(
-        filename=setup_log_file(),
+        filename=setup_log_file(config_data.log_duration),
         encoding="utf-8",
         filemode="a",
         format="{asctime} - {levelname} - {message}",
         style="{",
         datefmt="%Y-%m-%d %H:%M",
-        level=level,
+        level=config_data.logging_level,
     )
 
 

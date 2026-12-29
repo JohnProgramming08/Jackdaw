@@ -55,7 +55,7 @@ class LoggingLevel(Enum):
 
 
 @config_app.command()
-def set_logging(logging_level: LoggingLevel):
+def set_logging_level(logging_level: LoggingLevel):
     """
     Set the logging level of the jackdaw logger from 5 available options:
     DEBUG, INFO, WARNING, ERROR, CRITICAL. Defaults to INFO.
@@ -63,6 +63,20 @@ def set_logging(logging_level: LoggingLevel):
     try:
         config_data = get_config_data()
         config_data.logging_level = logging_level.value
+        write_config_data(config_data)
+    except (AssertionError, OSError, FileNotFoundError):
+        pass
+
+
+@config_app.command()
+def set_log_duration(days: int):
+    """
+    Set the duration of the logs stored by the jackdaw CLI logger.
+    A value of 0 results in logs being kept forever.
+    """
+    try:
+        config_data = get_config_data()
+        config_data.log_duration = days
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
         pass
