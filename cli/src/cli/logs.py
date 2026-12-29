@@ -1,33 +1,14 @@
+import datetime
 import os
 from pathlib import Path
 
 import typer
 from rich import print
 
+from cli.helpers.logs import format_log, get_log_files
+
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logs_app = typer.Typer()
-
-
-def format_log(raw_log: str) -> str:
-    """
-    Format a given log to use rich colours based on log level.
-    """
-    level_colours = {
-        "DEBUG": "yellow",
-        "INFO": "blue",
-        "ERROR": "red",
-        "WARNING": "orange",
-        "CRITICAL": "bold red",
-    }
-    split_log = raw_log.strip().split(" - ")
-    if len(split_log) < 3:
-        raise ValueError("Log is improperly formatted")
-
-    colour = level_colours.get(split_log[1])
-    if colour is None:
-        raise ValueError("Log is improperly formatted")
-
-    return f"{split_log[0]} - [{colour}]{split_log[1]}[/{colour}] - {split_log[2]}"
 
 
 @logs_app.command()
@@ -37,25 +18,19 @@ def get_logs(days: int = 1, max: int = 0):
     The number of days of logs can be specified with the days argument, defaults to 1.
     Max logs can be specified with the max arguments, defaults to 0.
     """
-    if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+    try:
+        log_files = get_log_files()
+    except FileNotFoundError:
         return
-
-    log_path = os.path.join(base_dir, "logs/")
-    if not os.path.exists(log_path):
-        print("[red]Jackdaw log directory does not exist![/red]")
-        return
-
-    log_files = [f for f in os.listdir(log_path)]
-    log_files.sort(reverse=True)
     if days != 0:
         log_files = log_files[-days:]
 
     logged = 0
+    log_path = os.path.join(base_dir, "logs/")
     for file in log_files:
-        file_path = os.path.join(log_path, file)
+        filepath = os.path.join(log_path, file)
         try:
-            with open(file_path, "r") as log_file:
+            with open(filepath, "r") as log_file:
                 raw_logs = log_file.readlines()
         except OSError:
             print("[red]Jackdaw log directory was changed during execution![/red]")
@@ -66,3 +41,32 @@ def get_logs(days: int = 1, max: int = 0):
             logged += 1
             if logged == max:
                 return
+
+
+@logs_app.command()
+def wipe_logs(days: int = 0):
+    """
+    Delete all of the logs before x days ago.
+    Defaults to deleting all logs.
+    """
+    try:
+        log_files = get_log_files()
+    except FileNotFoundError:
+        return
+
+    wipe_date = (
+        (datetime.datetime.now() - datetime.timedelta(days=days))
+        .date()
+        .strftime("%Y-%m-%d")
+    )
+
+    log_dir = os.path.join(base_dir, "logs/")
+    for file in log_files:
+        date_list = [file.split(".")[0], wipe_date]
+        date_list.sort(reverse=True)
+        if date_list[0] == wipe_date:
+            print(f"[green]Removed logs from {file}.[/green]")
+            filepath = os.path.join(log_dir, file)
+            os.remove(filepath)
+
+    print(f"[green]Removed all logs from before {days} days ago.[/green]")
