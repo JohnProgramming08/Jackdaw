@@ -1,5 +1,6 @@
-from pathlib import Path
 import os
+from pathlib import Path
+
 import typer
 from rich import print
 
@@ -18,7 +19,7 @@ def format_log(raw_log: str) -> str:
         "WARNING": "orange",
         "CRITICAL": "bold red",
     }
-    split_log = raw_log.split(" - ")
+    split_log = raw_log.strip().split(" - ")
     if len(split_log) < 3:
         raise ValueError("Log is improperly formatted")
 
@@ -30,13 +31,26 @@ def format_log(raw_log: str) -> str:
 
 
 @logs_app.command()
-def get_logs(lines: int = 10):
+def get_logs(days: int = 1, max: int = 0):
     """
     Fetch the most recent logs.
-    The number of logs can be specified with the lines argument.
+    The number of days of logs can be specified with the days argument, defaults to 1.
+    Max logs can be specified with the max arguments, defaults to 0.
     """
-    with open(os.path.join(base_dir, "cli.logs"), "r") as file:
-        raw_logs = file.readlines()[-lines:]
+    log_path = os.path.join(base_dir, "logs/")
+    log_files = [f for f in os.listdir(log_path)]
+    log_files.sort(reverse=True)
+    if days != 0:
+        log_files = log_files[-days:]
 
-    for log in reversed(raw_logs):
-        print(format_log(log))
+    logged = 0
+    for file in log_files:
+        file_path = os.path.join(log_path, file)
+        with open(file_path, "r") as log_file:
+            raw_logs = log_file.readlines()
+
+        for log in reversed(raw_logs):
+            print(format_log(log))
+            logged += 1
+            if logged == max:
+                return

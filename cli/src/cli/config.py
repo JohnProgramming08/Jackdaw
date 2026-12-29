@@ -23,8 +23,6 @@ def init():
         os.makedirs(os.path.join(base_dir))
         os.makedirs(os.path.join(base_dir, "jobs/"))
         os.makedirs(os.path.join(base_dir, "logs/"))
-        with open(os.path.join(base_dir, "cli.logs"), "w"):
-            pass
         with open(os.path.join(base_dir, "config.json"), "w"):
             pass
 
