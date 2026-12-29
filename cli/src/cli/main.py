@@ -11,11 +11,11 @@ from cli.logs import logs_app
 from .config import config_app
 
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
+logs_dir = os.path.join(base_dir, "logs/")
 
 
 def setup_log_file(log_duration: int = 0) -> str:
     todays_logs = datetime.now().strftime("%Y-%m-%d")
-    logs_dir = os.path.join(base_dir, "logs/")
     todays_path = os.path.join(logs_dir, todays_logs + ".logs")
     with open(todays_path, "a+"):
         pass
@@ -29,7 +29,8 @@ def setup_log_file(log_duration: int = 0) -> str:
     return todays_path
 
 
-if os.path.exists(base_dir):  # Avoid a double error message to stdout
+# Avoid a double error message to stdout
+if os.path.exists(base_dir) and os.path.exists(logs_dir):
     config_data = get_config_data()
 
     logging.basicConfig(

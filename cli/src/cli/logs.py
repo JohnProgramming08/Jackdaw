@@ -37,7 +37,15 @@ def get_logs(days: int = 1, max: int = 0):
     The number of days of logs can be specified with the days argument, defaults to 1.
     Max logs can be specified with the max arguments, defaults to 0.
     """
+    if not os.path.exists(base_dir):
+        print("[red]Jackdaw project not initialized![/red]")
+        return
+
     log_path = os.path.join(base_dir, "logs/")
+    if not os.path.exists(log_path):
+        print("[red]Jackdaw log directory does not exist![/red]")
+        return
+
     log_files = [f for f in os.listdir(log_path)]
     log_files.sort(reverse=True)
     if days != 0:
@@ -46,8 +54,12 @@ def get_logs(days: int = 1, max: int = 0):
     logged = 0
     for file in log_files:
         file_path = os.path.join(log_path, file)
-        with open(file_path, "r") as log_file:
-            raw_logs = log_file.readlines()
+        try:
+            with open(file_path, "r") as log_file:
+                raw_logs = log_file.readlines()
+        except OSError:
+            print("[red]Jackdaw log directory was changed during execution![/red]")
+            return
 
         for log in reversed(raw_logs):
             print(format_log(log))
