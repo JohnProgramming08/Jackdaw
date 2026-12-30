@@ -1,16 +1,18 @@
-from rich.table import Table
+import logging
 import os
 import shutil
 from pathlib import Path
 
 import typer
 from rich import print
+from rich.table import Table
 
 from cli.helpers.jobs import parse_job_file
 
 jobs_app = typer.Typer()
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 jobs_dir = os.path.join(base_dir, "jobs/")
+logger = logging.getLogger("cli")
 
 
 @jobs_app.command()
@@ -54,7 +56,6 @@ def get_jobs():
     if not os.path.exists(base_dir):
         print("[red]Jackdaw project not initialized![/red]")
         return
-    jobs_dir = os.path.join(base_dir, "jobs/")
     if not os.path.exists(jobs_dir):
         print("[red]Jackdaw jobs directory does not exist![/red]")
         return
@@ -73,9 +74,38 @@ def get_jobs():
 def delete_job(name: str, version: str | None = None):
     """
     Delete a specific job.
-    If version is not specified then the latest version will be deleted.
+    If version is not specified then all versions will be deleted.
     """
-    raise NotImplementedError
+    # Ensure the jackdaw prjoect is correctly initialized
+    if not os.path.exists(base_dir):
+        print("[red]Jackdaw project not initialized![/red]")
+        return
+    if not os.path.exists(jobs_dir):
+        print("[red]Jackdaw jobs directory does not exist![/red]")
+        return
+
+    jobs = os.listdir(jobs_dir)
+    try:
+        job_dir = os.path.join(jobs_dir, jobs[jobs.index(name)])
+    except ValueError:
+        print(f"[red]A job of name: {name} does not exist.")
+        logger.error(f"Failed to delete job: {name}")
+        return
+
+    if version is not None:
+        version_dir = os.path.join(job_dir, version)
+        if not os.path.exists(version_dir):
+            print(f"[red]Job {name} {version} does not exist.")
+            logger.error(f"Failed to delete job: {name} {version}")
+            return
+
+        shutil.rmtree(os.path.join(job_dir, version))
+        message = f"Job {name} {version} has been deleted."
+    else:
+        shutil.rmtree(job_dir)
+        message = f"Job {name} has been deleted."
+
+    print(f"[green]{message}")
 
 
 @jobs_app.command()
