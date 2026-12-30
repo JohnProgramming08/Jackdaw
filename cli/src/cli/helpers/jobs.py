@@ -89,6 +89,10 @@ def parse_job_file(path: Path) -> JobData:
 
 
 def get_job_path(name: str, version: str | None = None) -> str:
+    """
+    Get the path to a given jobs directory, with a version that can be specified.
+    If no version is specified then the latest version is chosen.
+    """
     # Ensure the jackdaw prjoect is correctly initialized
     if not os.path.exists(base_dir):
         print("[red]Jackdaw project not initialized![/red]")
@@ -114,3 +118,30 @@ def get_job_path(name: str, version: str | None = None) -> str:
         return version_dir
 
     return job_dir
+
+
+def format_differences(text1: str, text2: str) -> tuple[str, str]:
+    """
+    Format the given texts.
+    Mark each non-matching line as yellow.
+    """
+    text1_lines = text1.split("\n")
+    text2_lines = text2.split("\n")
+
+    for i, line1 in enumerate(text1_lines):
+        if i >= len(text2_lines):
+            text1_lines[i] = f"[yellow]{line1}[/yellow]"
+            continue
+
+        line2 = text2_lines[i]
+        if line1 != line2:
+            text1_lines[i] = f"[yellow]{line1}[/yellow]"
+            text2_lines[i] = f"[yellow]{line2}[/yellow]"
+    i += 1
+
+    while i < len(text2_lines):
+        line = text2_lines[i]
+        text2_lines[i] = f"[yellow]{line}[/yellow]"
+        i += 1
+
+    return "\n".join(text1_lines), "\n".join(text2_lines)
