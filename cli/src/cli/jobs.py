@@ -1,3 +1,5 @@
+from rich.panel import Panel
+from rich.box import Box
 import logging
 import os
 import shutil
@@ -94,5 +96,16 @@ def delete_job(name: str, version: str | None = None):
 def get_job_details(name: str, version: str | None = None):
     """
     Get all of the metadata stored by jackdaw about a specific job.
+    Defaults to the latest version.
     """
-    raise NotImplementedError
+    try:
+        job_dir = get_job_path(name, version)
+        if version is None:
+            versions = os.listdir(job_dir)
+            versions.sort(reverse=True)
+            job_dir = os.path.join(job_dir, versions[0])
+    except FileNotFoundError:
+        return
+
+    with open(os.path.join(job_dir, "jackdaw.yml"), "r") as file:
+        print(Panel(file.read()))
