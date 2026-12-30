@@ -86,3 +86,31 @@ def parse_job_file(path: Path) -> JobData:
         print("[red]There was an error reading the job definition file.[/red]")
         logger.error("Failed to read the job definition file")
         raise OSError
+
+
+def get_job_path(name: str, version: str | None = None) -> str:
+    # Ensure the jackdaw prjoect is correctly initialized
+    if not os.path.exists(base_dir):
+        print("[red]Jackdaw project not initialized![/red]")
+        raise FileNotFoundError
+    if not os.path.exists(jobs_dir):
+        print("[red]Jackdaw jobs directory does not exist![/red]")
+        raise FileNotFoundError
+
+    jobs = os.listdir(jobs_dir)
+    try:
+        job_dir = os.path.join(jobs_dir, jobs[jobs.index(name)])
+    except ValueError:
+        print(f"[red]Job {name} does not exist")
+        raise FileNotFoundError
+
+    if version is not None:
+        version_dir = os.path.join(job_dir, version)
+        if not os.path.exists(version_dir):
+            print(f"[red]Job {name} {version} does not exist.")
+            logger.error(f"Failed to fetch job: {name} {version}")
+            raise FileNotFoundError
+
+        return version_dir
+
+    return job_dir
