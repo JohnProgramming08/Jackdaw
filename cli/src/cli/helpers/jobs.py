@@ -1,12 +1,12 @@
-from typing import Any
-from pydantic import BaseModel
-import yaml
 import logging
-from sys import base_exec_prefix
 import os
-from pathlib import Path
-from rich import print
 from enum import Enum
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel
+from rich import print
 
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 jobs_dir = os.path.join(base_dir, "jobs/")
@@ -77,9 +77,9 @@ def parse_job_file(path: Path) -> JobData:
             retry_delay_seconds=data["retry"]["delay_seconds"],
         )
 
-    except KeyError:
+    except KeyError as e:
         print("[red]The jackdaw.yaml file provided is not correct.[/red]")
-        logger.error("Failed to parse the job definition file given, it was invalid")
+        logger.error(f"Failed to parse the job definition file given, {e}")
         raise KeyError
 
     except OSError:

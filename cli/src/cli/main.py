@@ -6,6 +6,7 @@ import typer
 
 from cli.helpers.config import get_config_data
 from cli.helpers.logs import setup_log_file
+from cli.jobs import jobs_app
 from cli.logs import logs_app
 
 from .config import config_app
@@ -32,3 +33,4 @@ if os.path.exists(base_dir) and os.path.exists(logs_dir):
 app = typer.Typer()
 app.add_typer(config_app, name="config")
 app.add_typer(logs_app, name="logs")
+app.add_typer(jobs_app, name="jobs")

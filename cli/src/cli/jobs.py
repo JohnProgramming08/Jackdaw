@@ -1,8 +1,15 @@
+import os
+import shutil
 from pathlib import Path
 
 import typer
+from rich import print
+
+from cli.helpers.jobs import parse_job_file
 
 jobs_app = typer.Typer()
+base_dir = os.path.join(Path.cwd(), ".jackdaw/")
+jobs_dir = os.path.join(base_dir, "jobs/")
 
 
 @jobs_app.command()
@@ -11,7 +18,31 @@ def create_job(path: Path):
     Create a job using the metadata stored in a jackdaw.yaml file.
     The path should point to the jackdaw.yaml file.
     """
-    raise NotImplementedError
+    try:
+        job_data = parse_job_file(path)
+    except (ValueError, OSError, KeyError, FileNotFoundError):
+        return
+
+    # Set up the job directory
+    job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
+    if os.path.exists(job_dir):
+        shutil.rmtree(job_dir)
+
+    os.makedirs(os.path.join(jobs_dir, job_data.name + "/"))
+    os.makedirs(job_dir)
+
+    # Copy relevant files to the job directory
+    shutil.copyfile(path, os.path.join(job_dir, "jackdaw.yml"))
+    shutil.copyfile(
+        job_data.entrypoint, os.path.join(job_dir, job_data.entrypoint.name)
+    )
+    if job_data.runtime_dependencies is not None:
+        shutil.copyfile(
+            job_data.runtime_dependencies,
+            os.path.join(job_dir, job_data.runtime_dependencies.name),
+        )
+
+    print("[green]The jackdaw job has been created.[/green]")
 
 
 @jobs_app.command()
