@@ -29,7 +29,7 @@ def get_config_data() -> ConfigData:
             config_dict = json.loads(file.read() or "{}")
             return ConfigData(
                 logging_level=config_dict.get("logging_level", "INFO"),
-                log_duration=config_dict.get("log_duration", 0),
+                log_duration=config_dict.get("log_duration", 10),
             )
 
     except OSError as e:

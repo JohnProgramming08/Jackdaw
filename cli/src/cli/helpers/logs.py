@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from rich import print
@@ -46,3 +47,36 @@ def get_log_files() -> list[str]:
     log_files.sort(reverse=True)
 
     return log_files
+
+
+def clean_log_files(days: int):
+    """
+    Delete all logs on and before x days ago.
+
+    """
+    wipe_date = (datetime.now() - timedelta(days=days)).date().strftime("%Y-%m-%d")
+    logs_dir = os.path.join(base_dir, "logs/")
+    log_files = get_log_files()
+
+    for file in log_files:
+        date_list = [file.split(".")[0], wipe_date]
+        date_list.sort(reverse=True)
+        if date_list[0] == wipe_date:
+            filepath = os.path.join(logs_dir, file)
+            os.remove(filepath)
+
+
+def setup_log_file(log_duration: int = 0) -> str:
+    logs_dir = os.path.join(base_dir, "logs/")
+
+    todays_logs = datetime.now().strftime("%Y-%m-%d")
+    todays_path = os.path.join(logs_dir, todays_logs + ".logs")
+    with open(todays_path, "a+"):
+        pass
+
+    try:
+        clean_log_files(log_duration)
+    except FileNotFoundError:
+        return todays_path
+
+    return todays_path

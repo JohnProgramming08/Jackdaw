@@ -1,11 +1,10 @@
-import datetime
 import os
 from pathlib import Path
 
 import typer
 from rich import print
 
-from cli.helpers.logs import format_log, get_log_files
+from cli.helpers.logs import clean_log_files, format_log, get_log_files
 
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logs_app = typer.Typer()
@@ -50,23 +49,8 @@ def wipe_logs(days: int = 0):
     Defaults to deleting all logs.
     """
     try:
-        log_files = get_log_files()
+        clean_log_files(days)
     except FileNotFoundError:
         return
-
-    wipe_date = (
-        (datetime.datetime.now() - datetime.timedelta(days=days))
-        .date()
-        .strftime("%Y-%m-%d")
-    )
-
-    log_dir = os.path.join(base_dir, "logs/")
-    for file in log_files:
-        date_list = [file.split(".")[0], wipe_date]
-        date_list.sort(reverse=True)
-        if date_list[0] == wipe_date:
-            print(f"[green]Removed logs from {file}.[/green]")
-            filepath = os.path.join(log_dir, file)
-            os.remove(filepath)
 
     print(f"[green]Removed all logs from before {days} days ago.[/green]")
