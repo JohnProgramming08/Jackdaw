@@ -52,7 +52,6 @@ def get_log_files() -> list[str]:
 def clean_log_files(days: int):
     """
     Delete all logs on and before x days ago.
-
     """
     wipe_date = (datetime.now() - timedelta(days=days)).date().strftime("%Y-%m-%d")
     logs_dir = os.path.join(base_dir, "logs/")
