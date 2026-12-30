@@ -1,3 +1,4 @@
+from rich.table import Table
 import os
 import shutil
 from pathlib import Path
@@ -27,8 +28,8 @@ def create_job(path: Path):
     job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
     if os.path.exists(job_dir):
         shutil.rmtree(job_dir)
-
-    os.makedirs(os.path.join(jobs_dir, job_data.name + "/"))
+    if not os.path.exists(os.path.join(jobs_dir, job_data.name + "/")):
+        os.makedirs(os.path.join(jobs_dir, job_data.name + "/"))
     os.makedirs(job_dir)
 
     # Copy relevant files to the job directory
@@ -50,7 +51,22 @@ def get_jobs():
     """
     Get summaries of all jobs currently stored by jackdaw.
     """
-    raise NotImplementedError
+    if not os.path.exists(base_dir):
+        print("[red]Jackdaw project not initialized![/red]")
+        return
+    jobs_dir = os.path.join(base_dir, "jobs/")
+    if not os.path.exists(jobs_dir):
+        print("[red]Jackdaw jobs directory does not exist![/red]")
+        return
+    jobs = os.listdir(jobs_dir)
+
+    table = Table("Name", "Versions")
+    for job_name in jobs:
+        job_dir = os.path.join(jobs_dir, job_name + "/")
+        versions = os.listdir(job_dir)
+        table.add_row(job_name, ", ".join(versions))
+
+    print(table)
 
 
 @jobs_app.command()
