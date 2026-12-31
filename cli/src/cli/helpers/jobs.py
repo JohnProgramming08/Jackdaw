@@ -1,6 +1,6 @@
-from typer import Typer
 import logging
 import os
+import shutil
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -222,3 +222,26 @@ def get_raw_job_script(job_dir: Path) -> str:
         print("[red]Failed to load script file")
         logger.error("Failed to load the script file")
         raise OSError
+
+
+def setup_job_directory(job_data: JobData, config_path: Path):
+    """
+    Setup the jackdaw directory for a job based on the given job data.
+    """
+    job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
+    if os.path.exists(job_dir):
+        shutil.rmtree(job_dir)
+    if not os.path.exists(os.path.join(jobs_dir, job_data.name + "/")):
+        os.makedirs(os.path.join(jobs_dir, job_data.name + "/"))
+    os.makedirs(job_dir)
+
+    # Copy relevant files to the job directory
+    shutil.copyfile(config_path, os.path.join(job_dir, "jackdaw.yml"))
+    shutil.copyfile(
+        job_data.entrypoint, os.path.join(job_dir, job_data.entrypoint.name)
+    )
+    if job_data.runtime_dependencies is not None:
+        shutil.copyfile(
+            job_data.runtime_dependencies,
+            os.path.join(job_dir, job_data.runtime_dependencies.name),
+        )
