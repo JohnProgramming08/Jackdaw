@@ -148,6 +148,7 @@ def format_differences(text1: str, text2: str) -> tuple[str, str]:
 
     while i < len(text2_lines):
         line = text2_lines[i]
+        line_number = ((line_number_length - len(str(i + 1))) * "0") + str(i + 1)
         text2_lines[i] = f"[bold]{line_number}[/bold]  [yellow]{line}[/yellow]"
         i += 1
 
