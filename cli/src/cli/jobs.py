@@ -115,21 +115,12 @@ def compare_versions(name: str, version1: str, version2: str):
     """
     Show the differences between each version of a given job.
     """
-    job_dir1 = get_job_path(name, version1)
-    job_file1 = os.path.join(job_dir1, "jackdaw.yml")
-    job_dir2 = get_job_path(name, version2)
-    job_file2 = os.path.join(job_dir2, "jackdaw.yml")
-
-    if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
-        return
-    elif not os.path.exists(job_dir1):
-        print(f"[red]Job {name} {version1} does not exist.")
-        logger.error(f"Failed to compare jobs: {name} {version1} and {name} {version2}")
-        return
-    elif not os.path.exists(job_dir2):
-        print(f"[red]Job {name} {version2} does not exist.")
-        logger.error(f"Failed to compare jobs: {name} {version1} and {name} {version2}")
+    try:
+        job_dir1 = get_job_path(name, version1)
+        job_file1 = os.path.join(job_dir1, "jackdaw.yml")
+        job_dir2 = get_job_path(name, version2)
+        job_file2 = os.path.join(job_dir2, "jackdaw.yml")
+    except FileNotFoundError:
         return
 
     # Get the config of each version
