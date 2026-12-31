@@ -95,7 +95,7 @@ def get_job_path(name: str, version: str | None = None) -> str:
     Get the path to a given jobs directory, with a version that can be specified.
     If no version is specified then the latest version is chosen.
     """
-    # Ensure the jackdaw prjoect is correctly initialized
+    # Ensure the jackdaw project is correctly initialized
     if not os.path.exists(base_dir):
         print("[red]Jackdaw project not initialized![/red]")
         raise FileNotFoundError
