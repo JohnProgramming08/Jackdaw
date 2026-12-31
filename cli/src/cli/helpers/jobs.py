@@ -112,6 +112,11 @@ def get_job_path(name: str, version: str | None = None) -> str:
         raise FileNotFoundError
 
     if version is not None:
+        if Path(version).parent != Path(".") or version in (".", ".."):
+            print(f"[red]Job {name} {version} does not exist.")
+            logger.error(f"Failed to fetch job: {name} {version}")
+            raise FileNotFoundError
+
         version_dir = os.path.join(job_dir, version)
         if not os.path.exists(version_dir):
             print(f"[red]Job {name} {version} does not exist.")
