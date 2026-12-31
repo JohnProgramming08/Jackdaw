@@ -45,6 +45,17 @@ def create_job(path: Path):
         logger.error("Failed creating a job, invalid dependencies file")
         return
 
+    if (
+        not job_data.name
+        or not job_data.version
+        or Path(job_data.name).parent != Path(".")
+        or job_data.name in (".", "..")
+        or Path(job_data.version).parent != Path(".")
+        or job_data.version in (".", "..")
+    ):
+        print("[red]Job name and version must be single path components.[/red]")
+        return
+
     # Set up the job directory
     job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
     if os.path.exists(job_dir):
