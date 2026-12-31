@@ -112,6 +112,9 @@ def delete_job(name: str, version: str | None = None):
         return
 
     shutil.rmtree(job_dir)
+    if version is not None and len(os.listdir(Path(job_dir).parent)) == 0:
+        os.rmdir(Path(job_dir).parent)
+
     if version is not None:
         message = f"Job {name} {version} has been deleted."
     else:
