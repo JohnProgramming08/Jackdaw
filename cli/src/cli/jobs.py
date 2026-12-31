@@ -1,8 +1,3 @@
-from pydantic.type_adapter import P
-from rich.columns import Columns
-from rich.layout import Layout
-from rich.panel import Panel
-from rich.box import Box
 import logging
 import os
 import shutil
@@ -10,9 +5,10 @@ from pathlib import Path
 
 import typer
 from rich import print
-from rich.table import Table, Column
+from rich.panel import Panel
+from rich.table import Table
 
-from cli.helpers.jobs import get_job_path, parse_job_file, format_differences
+from cli.helpers.jobs import format_differences, get_job_path, parse_job_file
 
 jobs_app = typer.Typer()
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
@@ -124,11 +120,28 @@ def compare_versions(name: str, version1: str, version2: str):
     job_dir2 = get_job_path(name, version2)
     job_file2 = os.path.join(job_dir2, "jackdaw.yml")
 
+    if not os.path.exists(base_dir):
+        print("[red]Jackdaw project not initialized![/red]")
+        return
+    elif not os.path.exists(job_dir1):
+        print(f"[red]Job {name} {version1} does not exist.")
+        logger.error(f"Failed to compare jobs: {name} {version1} and {name} {version2}")
+        return
+    elif not os.path.exists(job_dir2):
+        print(f"[red]Job {name} {version2} does not exist.")
+        logger.error(f"Failed to compare jobs: {name} {version1} and {name} {version2}")
+        return
+
     # Get the config of each version
-    with open(job_file1, "r") as file:
-        config1 = file.read()
-    with open(job_file2, "r") as file:
-        config2 = file.read()
+    try:
+        with open(job_file1, "r") as file:
+            config1 = file.read()
+        with open(job_file2, "r") as file:
+            config2 = file.read()
+    except OSError:
+        print(f"[red]Failed to load config files of {name}.")
+        logger.error(f"Failed to load the config files of {name}")
+        return
 
     # Get the script of each version
     script_path1 = os.path.join(
@@ -137,10 +150,15 @@ def compare_versions(name: str, version1: str, version2: str):
     script_path2 = os.path.join(
         job_dir2, parse_job_file(Path(job_file2)).entrypoint.name
     )
-    with open(script_path1, "r") as file:
-        script1 = file.read()
-    with open(script_path2, "r") as file:
-        script2 = file.read()
+    try:
+        with open(script_path1, "r") as file:
+            script1 = file.read()
+        with open(script_path2, "r") as file:
+            script2 = file.read()
+    except OSError:
+        print(f"[red]Entrypoint of {name} is unreachable.")
+        logger.error(f"Failed to reach entrypoint of {name}")
+        return
 
     table = Table.grid(expand=True)
     table.add_column(ratio=1)
