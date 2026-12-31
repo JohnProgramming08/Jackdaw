@@ -70,7 +70,7 @@ def parse_job_file(path: Path) -> JobData:
             version=data["version"],
             description=data["description"],
             runtime_type=RuntimeType(data["runtime"]["type"]),
-            runtime_version=data["version"],
+            runtime_version=data["runtime"]["version"],
             runtime_dependencies=data["runtime"].get("dependencies"),
             entrypoint=data["entrypoint"],
             args=data.get("args"),
