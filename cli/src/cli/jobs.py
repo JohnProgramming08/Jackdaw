@@ -8,7 +8,13 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
-from cli.helpers.jobs import format_differences, get_job_path, parse_job_file
+from cli.helpers.jobs import (
+    differences_table,
+    get_job_path,
+    get_raw_job_config,
+    get_raw_job_script,
+    parse_job_file,
+)
 
 jobs_app = typer.Typer()
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
@@ -116,55 +122,13 @@ def compare_versions(name: str, version1: str, version2: str):
     Show the differences between each version of a given job.
     """
     try:
-        job_dir1 = get_job_path(name, version1)
-        job_file1 = os.path.join(job_dir1, "jackdaw.yml")
-        job_dir2 = get_job_path(name, version2)
-        job_file2 = os.path.join(job_dir2, "jackdaw.yml")
-    except FileNotFoundError:
+        job_dir1 = Path(get_job_path(name, version1))
+        job_dir2 = Path(get_job_path(name, version2))
+        config1 = get_raw_job_config(job_dir1)
+        config2 = get_raw_job_config(job_dir2)
+        script1 = get_raw_job_script(job_dir1)
+        script2 = get_raw_job_script(job_dir2)
+    except (FileNotFoundError, OSError):
         return
 
-    # Get the config of each version
-    try:
-        with open(job_file1, "r") as file:
-            config1 = file.read()
-        with open(job_file2, "r") as file:
-            config2 = file.read()
-    except OSError:
-        print(f"[red]Failed to load config files of {name}.")
-        logger.error(f"Failed to load the config files of {name}")
-        return
-
-    # Get the script of each version
-    script_path1 = os.path.join(
-        job_dir1, parse_job_file(Path(job_file1)).entrypoint.name
-    )
-    script_path2 = os.path.join(
-        job_dir2, parse_job_file(Path(job_file2)).entrypoint.name
-    )
-    try:
-        with open(script_path1, "r") as file:
-            script1 = file.read()
-        with open(script_path2, "r") as file:
-            script2 = file.read()
-    except OSError:
-        print(f"[red]Entrypoint of {name} is unreachable.")
-        logger.error(f"Failed to reach entrypoint of {name}")
-        return
-
-    table = Table.grid(expand=True)
-    table.add_column(ratio=1)
-    table.add_column(ratio=1)
-
-    config1, config2 = format_differences(config1, config2)
-    script1, script2 = format_differences(script1, script2)
-
-    table.add_row(
-        Panel(config1, title=f"{version1} Config"),
-        Panel(config2, title=f"{version2} Config"),
-    )
-    table.add_row(
-        Panel(script1, title=f"{version1} Script"),
-        Panel(script2, title=f"{version2} Script"),
-    )
-
-    print(table)
+    print(differences_table([config1, config2, script1, script2], (version1, version2)))
