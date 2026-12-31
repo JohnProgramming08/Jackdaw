@@ -35,7 +35,10 @@ def create_job(path: Path):
     except (ValueError, OSError, KeyError, FileNotFoundError):
         return
 
-    validate_job_config(job_data, path)
+    try:
+        validate_job_config(job_data, path)
+    except (ValueError, FileNotFoundError):
+        return
 
     setup_job_directory(job_data, path)
 
