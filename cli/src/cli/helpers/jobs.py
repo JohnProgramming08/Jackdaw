@@ -7,6 +7,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel
 from rich import print
+from rich.panel import Panel
+from rich.table import Table
 
 base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 jobs_dir = os.path.join(base_dir, "jobs/")
@@ -150,3 +152,66 @@ def format_differences(text1: str, text2: str) -> tuple[str, str]:
         i += 1
 
     return "\n".join(text1_lines), "\n".join(text2_lines)
+
+
+def differences_table(texts: list[str], headers: tuple[str, str]) -> Table:
+    """
+    Take an even length list of texts and produce a formatted output.
+    Each pair of texts are placed side by side in columns.
+    Each pair is formatted to highlight differences.
+    """
+    if len(texts) % 2 != 0:
+        raise ValueError
+
+    table = Table.grid(expand=True)
+    table.add_column(ratio=1)
+    table.add_column(ratio=1)
+
+    for i in range(0, len(texts), 2):
+        text1, text2 = format_differences(texts[i], texts[i + 1])
+        table.add_row(Panel(text1, title=headers[0]), Panel(text2, title=headers[1]))
+
+    return table
+
+
+def get_raw_job_config(job_dir: Path) -> str:
+    """
+    Return the raw job config of a job at a given path.
+    """
+    config_path = os.path.join(job_dir, "jackdaw.yml")
+    if not os.path.exists(config_path):
+        print("[red]Failed to load config file.")
+        logger.error("Failed to load the config file")
+        raise FileNotFoundError
+
+    try:
+        with open(config_path, "r") as file:
+            return file.read()
+
+    except OSError:
+        print("[red]Failed to load config file")
+        logger.error("Failed to load the config file")
+        raise OSError
+
+
+def get_raw_job_script(job_dir: Path) -> str:
+    """
+    Return the raw script of a job at a given path.
+    """
+    config_path = os.path.join(job_dir, "jackdaw.yml")
+    relative_script_path = parse_job_file(Path(config_path)).entrypoint.name
+    script_path = os.path.join(job_dir, relative_script_path)
+
+    if not os.path.exists(script_path):
+        print("[red]Failed to load script file.")
+        logger.error("Failed to load the script file")
+        raise FileNotFoundError
+
+    try:
+        with open(script_path, "r") as file:
+            return file.read()
+
+    except OSError:
+        print("[red]Failed to load script file")
+        logger.error("Failed to load the script file")
+        raise OSError
