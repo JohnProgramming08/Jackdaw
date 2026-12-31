@@ -51,7 +51,7 @@ def parse_job_file(path: Path) -> JobData:
         print("[red]Jackdaw jobs directory does not exist![/red]")
         logger.error("Failed job file parsing, no jackdaw jobs directory")
         raise FileNotFoundError
-    elif not os.path.exists(path):
+    elif not os.path.isfile(path):
         print("[red]The given path to the job definition file does not exist![/red]")
         logger.error("Failed job file parsing, job definition path invalid")
         raise FileNotFoundError
@@ -186,7 +186,7 @@ def get_raw_job_config(job_dir: Path) -> str:
     Return the raw job config of a job at a given path.
     """
     config_path = os.path.join(job_dir, "jackdaw.yml")
-    if not os.path.exists(config_path):
+    if not os.path.isfile(config_path):
         print("[red]Failed to load config file.")
         logger.error("Failed to load the config file")
         raise FileNotFoundError
@@ -209,7 +209,7 @@ def get_raw_job_script(job_dir: Path) -> str:
     relative_script_path = parse_job_file(Path(config_path)).entrypoint.name
     script_path = os.path.join(job_dir, relative_script_path)
 
-    if not os.path.exists(script_path):
+    if not os.path.isfile(script_path):
         print("[red]Failed to load script file.")
         logger.error("Failed to load the script file")
         raise FileNotFoundError
