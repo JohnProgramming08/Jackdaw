@@ -127,7 +127,7 @@ def delete_job(name: str, version: str | None = None):
 def get_job_details(name: str, version: str | None = None):
     """
     Get all of the metadata stored by jackdaw about a specific job.
-    Defaults to the latest version.
+    Defaults to the lexicographically latest version.
     """
     try:
         job_dir = get_job_path(name, version)
