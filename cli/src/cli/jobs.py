@@ -15,6 +15,7 @@ from cli.helpers.jobs import (
     get_raw_job_script,
     parse_job_file,
     setup_job_directory,
+    validate_job_config,
 )
 
 jobs_app = typer.Typer()
@@ -34,26 +35,7 @@ def create_job(path: Path):
     except (ValueError, OSError, KeyError, FileNotFoundError):
         return
 
-    # Ensure relevant files exist
-    if not os.path.isfile(os.path.join(Path.cwd(), job_data.entrypoint)):
-        print("[red]Invalid entrypoint to job.")
-        logger.error("Failed creating a job, invalid entrypoint")
-        return
-    if job_data.runtime_dependencies is not None and not os.path.isfile(
-        os.path.join(Path.cwd(), job_data.runtime_dependencies)
-    ):
-        print("[red]Invalid dependencies file")
-        logger.error("Failed creating a job, invalid dependencies file")
-        return
-
-    if (
-        Path(job_data.name).parent != Path(".")
-        or job_data.name in (".", "..")
-        or Path(job_data.version).parent != Path(".")
-        or job_data.version in (".", "..")
-    ):
-        print("[red]Job name and version must be single path components.[/red]")
-        return
+    validate_job_config(job_data, path)
 
     setup_job_directory(job_data, path)
 

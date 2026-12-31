@@ -248,3 +248,47 @@ def setup_job_directory(job_data: JobData, config_path: Path):
 
     shutil.copytree(temp_dir, job_dir)
     shutil.rmtree(temp_dir)
+
+
+def validate_job_config(job_data: JobData, config_path: Path):
+    """
+    Validate the yaml values in a job config.
+    """
+    if (
+        not job_data.name
+        or not job_data.version
+        or Path(job_data.name).parent != Path(".")
+        or job_data.name in (".", "..")
+        or Path(job_data.version).parent != Path(".")
+        or job_data.version in (".", "..")
+    ):
+        print("[red]Job name and version must be single path components.[/red]")
+        raise ValueError
+
+    for path in (job_data.entrypoint, job_data.runtime_dependencies):
+        if path is None:
+            continue
+
+        if os.path.isabs(path):
+            print("[red]File paths must be relative.")
+            raise ValueError
+        if path.parent != config_path.parent:
+            print("[red]File paths must be in the same directory as the config file")
+            raise ValueError
+
+    if job_data.entrypoint == job_data.runtime_dependencies:
+        print("[red]Job entrypoint and dependencies files must be different.")
+        raise ValueError
+
+    # Ensure relevant files exist
+    if not os.path.isfile(os.path.join(Path.cwd(), job_data.entrypoint)):
+        print("[red]Invalid entrypoint to job.")
+        logger.error("Failed creating a job, invalid entrypoint")
+        raise FileNotFoundError
+
+    if job_data.runtime_dependencies is not None and not os.path.isfile(
+        os.path.join(Path.cwd(), job_data.runtime_dependencies)
+    ):
+        print("[red]Invalid dependencies file")
+        logger.error("Failed creating a job, invalid dependencies file")
+        raise FileNotFoundError
