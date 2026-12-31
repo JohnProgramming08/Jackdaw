@@ -1,3 +1,4 @@
+from typer import Typer
 import logging
 import os
 from enum import Enum
@@ -79,7 +80,7 @@ def parse_job_file(path: Path) -> JobData:
             retry_delay_seconds=data["retry"]["delay_seconds"],
         )
 
-    except KeyError as e:
+    except (KeyError, TypeError) as e:
         print("[red]The jackdaw.yaml file provided is not correct.[/red]")
         logger.error(f"Failed to parse the job definition file given, {e}")
         raise KeyError
