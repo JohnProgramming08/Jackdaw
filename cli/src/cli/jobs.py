@@ -33,6 +33,18 @@ def create_job(path: Path):
     except (ValueError, OSError, KeyError, FileNotFoundError):
         return
 
+    # Ensure relevant files exist
+    if not os.path.exists(os.path.join(Path.cwd(), job_data.entrypoint)):
+        print("[red]Invalid entrypoint to job.")
+        logger.error("Failed creating a job, invalid entrypoint")
+        return
+    if job_data.runtime_dependencies is not None and not os.path.exists(
+        os.path.join(Path.cwd(), job_data.runtime_dependencies)
+    ):
+        print("[red]Invalid dependencies file")
+        logger.error("Failed creating a job, invalid dependencies file")
+        return
+
     # Set up the job directory
     job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
     if os.path.exists(job_dir):
