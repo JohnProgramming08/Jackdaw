@@ -128,20 +128,25 @@ def format_differences(text1: str, text2: str) -> tuple[str, str]:
     text1_lines = text1.split("\n")
     text2_lines = text2.split("\n")
 
+    line_number_length = len(str(max(len(text2_lines), len(text1_lines))))
     for i, line1 in enumerate(text1_lines):
+        line_number = ((line_number_length - len(str(i + 1))) * "0") + str(i + 1)
         if i >= len(text2_lines):
-            text1_lines[i] = f"[yellow]{line1}[/yellow]"
+            text1_lines[i] = f"[bold]{line_number}[/bold]  [yellow]{line1}[/yellow]"
             continue
 
         line2 = text2_lines[i]
         if line1 != line2:
             text1_lines[i] = f"[yellow]{line1}[/yellow]"
             text2_lines[i] = f"[yellow]{line2}[/yellow]"
+
+        text1_lines[i] = f"[bold]{line_number}[/bold]  {text1_lines[i]}"
+        text2_lines[i] = f"[bold]{line_number}[/bold]  {text2_lines[i]}"
     i += 1
 
     while i < len(text2_lines):
         line = text2_lines[i]
-        text2_lines[i] = f"[yellow]{line}[/yellow]"
+        text2_lines[i] = f"[bold]{line_number}[/bold]  [yellow]{line}[/yellow]"
         i += 1
 
     return "\n".join(text1_lines), "\n".join(text2_lines)
