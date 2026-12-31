@@ -276,7 +276,7 @@ def validate_job_config(job_data: JobData, config_path: Path):
         if os.path.isabs(path):
             print("[red]File paths must be relative.")
             raise ValueError
-        if path.parent.resolve() != config_path.parent.resolve():
+        if path.resolve().parent != config_path.resolve().parent:
             print("[red]File paths must be in the same directory as the config file.")
             raise ValueError
 
