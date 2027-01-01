@@ -38,7 +38,7 @@ def get_logs(days: int = 1, max: int = 0):
             print(format_log(log))
             logged += 1
             if logged == max:
-                raise typer.Exit(code=1)
+                return
 
 
 @logs_app.command()

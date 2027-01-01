@@ -235,14 +235,14 @@ def setup_job_directory(job_data: JobData, config_path: Path):
     # Copy relevant files to temp directory
     try:
         temp_dir = os.path.join(base_dir, "temp/")
+        parent_dir = config_path.resolve().parent
         os.mkdir(temp_dir)
         shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
-        shutil.copyfile(
-            job_data.entrypoint, os.path.join(temp_dir, job_data.entrypoint.name)
-        )
+        entrypoint_path = os.path.join(parent_dir, job_data.entrypoint.name)
+        shutil.copyfile(job_data.entrypoint, os.path.join(temp_dir, entrypoint_path))
         if job_data.runtime_dependencies is not None:
             shutil.copyfile(
-                job_data.runtime_dependencies,
+                os.path.join(parent_dir, job_data.runtime_dependencies.name),
                 os.path.join(temp_dir, job_data.runtime_dependencies.name),
             )
 
@@ -273,6 +273,8 @@ def validate_job_config(job_data: JobData, config_path: Path):
         print("[red]Job name and version must be single path components.")
         raise ValueError("Job name and version must be single path components")
 
+    parent_dir = config_path.resolve().parent
+
     for path in (job_data.entrypoint, job_data.runtime_dependencies):
         if path is None:
             continue
@@ -280,7 +282,7 @@ def validate_job_config(job_data: JobData, config_path: Path):
         if os.path.isabs(path):
             print("[red]File paths must be relative.")
             raise ValueError("File paths must be relative")
-        if path.resolve().parent != config_path.resolve().parent:
+        if path not in os.listdir(parent_dir):
             print("[red]File paths must be in the same directory as the config file.")
             raise ValueError("File paths must be in same directory as the config file")
 
@@ -289,12 +291,12 @@ def validate_job_config(job_data: JobData, config_path: Path):
         raise ValueError("Job entrypoint and dependencies files must be different")
 
     # Ensure relevant files exist
-    if not os.path.isfile(os.path.join(Path.cwd(), job_data.entrypoint)):
+    if not os.path.isfile(os.path.join(parent_dir, job_data.entrypoint.name)):
         print("[red]Invalid entrypoint to job.")
         raise FileNotFoundError(f"Entrypoint {job_data.entrypoint} does not exist")
 
     if job_data.runtime_dependencies is not None and not os.path.isfile(
-        os.path.join(Path.cwd(), job_data.runtime_dependencies)
+        os.path.join(parent_dir, job_data.runtime_dependencies.name)
     ):
         print("[red]Invalid dependencies file")
         raise FileNotFoundError(
