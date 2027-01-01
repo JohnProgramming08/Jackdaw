@@ -239,7 +239,9 @@ def setup_job_directory(job_data: JobData, config_path: Path):
         os.mkdir(temp_dir)
         shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
         entrypoint_path = os.path.join(parent_dir, job_data.entrypoint.name)
-        shutil.copyfile(job_data.entrypoint, os.path.join(temp_dir, entrypoint_path))
+        shutil.copyfile(
+            entrypoint_path, os.path.join(temp_dir, job_data.entrypoint.name)
+        )
         if job_data.runtime_dependencies is not None:
             shutil.copyfile(
                 os.path.join(parent_dir, job_data.runtime_dependencies.name),
@@ -282,7 +284,7 @@ def validate_job_config(job_data: JobData, config_path: Path):
         if os.path.isabs(path):
             print("[red]File paths must be relative.")
             raise ValueError("File paths must be relative")
-        if path not in os.listdir(parent_dir):
+        if path.name not in os.listdir(parent_dir):
             print("[red]File paths must be in the same directory as the config file.")
             raise ValueError("File paths must be in same directory as the config file")
 
