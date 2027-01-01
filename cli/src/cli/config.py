@@ -29,7 +29,7 @@ def init():
     except OSError:
         print("[red]Jackdaw project already initialized!")
         logger.error("Failed jackdaw project initialization")
-        return
+        raise typer.Exit(code=1)
 
     print("[green]Jackdaw project initialized!")
 
@@ -44,6 +44,7 @@ def delete():
         print("[green]Jackdaw project deleted!")
     except FileNotFoundError:
         print(ERRORS.JACKDAW_UNINITIALISED)
+        raise typer.Exit(code=1)
 
 
 class LoggingLevel(Enum):
@@ -65,7 +66,7 @@ def set_logging_level(logging_level: LoggingLevel):
         config_data.logging_level = logging_level.value
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
-        pass
+        raise typer.Exit(code=1)
 
 
 @config_app.command()
@@ -79,4 +80,4 @@ def set_log_duration(days: int):
         config_data.log_duration = days
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
-        pass
+        raise typer.Exit(code=1)

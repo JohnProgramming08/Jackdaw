@@ -8,7 +8,7 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
-from cli.constants import BASE_DIR, JOBS_DIR, ERRORS
+from cli.constants import BASE_DIR, ERRORS, JOBS_DIR
 from cli.helpers.jobs import (
     differences_table,
     get_job_path,
@@ -31,12 +31,12 @@ def create_job(path: Path):
     try:
         job_data = parse_job_file(path)
     except (ValueError, OSError, KeyError, FileNotFoundError):
-        return
+        raise typer.Exit(code=1)
 
     try:
         validate_job_config(job_data, path)
     except (ValueError, FileNotFoundError):
-        return
+        raise typer.Exit(code=1)
 
     setup_job_directory(job_data, path)
 
@@ -50,10 +50,10 @@ def get_jobs():
     """
     if not os.path.exists(BASE_DIR):
         print(ERRORS.JACKDAW_UNINITIALISED)
-        return
+        raise typer.Exit(code=1)
     if not os.path.exists(JOBS_DIR):
         print(ERRORS.NO_JOBS_DIRECTORY)
-        return
+        raise typer.Exit(code=1)
     jobs = os.listdir(JOBS_DIR)
 
     table = Table("Name", "Versions")
@@ -74,7 +74,7 @@ def delete_job(name: str, version: str | None = None):
     try:
         job_dir = get_job_path(name, version)
     except FileNotFoundError:
-        return
+        raise typer.Exit(code=1)
 
     shutil.rmtree(job_dir)
     if version is not None and len(os.listdir(Path(job_dir).parent)) == 0:
@@ -101,7 +101,7 @@ def get_job_details(name: str, version: str | None = None):
             versions.sort(reverse=True)
             job_dir = os.path.join(job_dir, versions[0])
     except FileNotFoundError:
-        return
+        raise typer.Exit(code=1)
 
     with open(os.path.join(job_dir, "config.yml"), "r") as file:
         print(Panel(file.read()))
@@ -120,6 +120,6 @@ def compare_versions(name: str, version1: str, version2: str):
         script1 = get_raw_job_script(job_dir1)
         script2 = get_raw_job_script(job_dir2)
     except (FileNotFoundError, OSError):
-        return
+        raise typer.Exit(code=1)
 
     print(differences_table([config1, config2, script1, script2], (version1, version2)))
