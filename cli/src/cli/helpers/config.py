@@ -21,7 +21,7 @@ def get_config_data() -> ConfigData:
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         raise FileNotFoundError
 
     try:
@@ -33,7 +33,7 @@ def get_config_data() -> ConfigData:
             )
 
     except OSError as e:
-        print("[red]Failed to fetch config data from disk.[/red]")
+        print("[red]Failed to fetch config data from disk.")
         logger.error("Failed fetching config data")
         raise OSError(e)
 
@@ -44,7 +44,7 @@ def write_config_data(data: ConfigData):
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         raise FileNotFoundError
 
     try:
@@ -52,10 +52,10 @@ def write_config_data(data: ConfigData):
             data_to_write = json.dumps(dict(data), indent=4)
             written_chars = file.write(data_to_write)
             assert written_chars == len(data_to_write)
-            print("[green]Jackdaw config written to disk.[/green]")
+            print("[green]Jackdaw config written to disk.")
 
     except (AssertionError, OSError) as e:
-        print("[red]Failed to write config data to disk.[/red]")
+        print("[red]Failed to write config data to disk.")
         logger.error("Failed saving config data")
         if isinstance(e, AssertionError):
             raise AssertionError(e)  # noqa: TRY004

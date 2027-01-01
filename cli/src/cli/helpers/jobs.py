@@ -45,18 +45,18 @@ def parse_job_file(path: Path) -> JobData:
     """
     # Ensure necessary paths exist
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         raise FileNotFoundError
     elif not os.path.exists(jobs_dir):
-        print("[red]Jackdaw jobs directory does not exist![/red]")
+        print("[red]Jackdaw jobs directory does not exist!")
         logger.error("Failed job file parsing, no jackdaw jobs directory")
         raise FileNotFoundError
     elif not os.path.isfile(path):
-        print("[red]The given path to the job definition file does not exist![/red]")
+        print("[red]The given path to the job definition file does not exist!")
         logger.error("Failed job file parsing, job definition path invalid")
         raise FileNotFoundError
     elif path.name.split(".")[-1] not in ["yml", "yaml"]:
-        print("[red]The given job definition file is not in yaml format![/red]")
+        print("[red]The given job definition file is not in yaml format!")
         logger.error("Failed job file parsing, file is not in yaml format")
         raise ValueError
 
@@ -81,7 +81,7 @@ def parse_job_file(path: Path) -> JobData:
         )
 
     except (KeyError, TypeError, yaml.YAMLError) as e:
-        print("[red]The jackdaw.yaml file provided is not correct.[/red]")
+        print("[red]The yaml file provided is not correct.[/red]")
         logger.error(f"Failed to parse the job definition file given, {e}")
         raise KeyError
 
@@ -94,14 +94,14 @@ def parse_job_file(path: Path) -> JobData:
 def get_job_path(name: str, version: str | None = None) -> str:
     """
     Get the path to a given jobs directory, with a version that can be specified.
-    If no version is specified then the latest version is chosen.
+    If no version is specified then the lexicographically latest version is chosen.
     """
     # Ensure the jackdaw project is correctly initialized
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         raise FileNotFoundError
     if not os.path.exists(jobs_dir):
-        print("[red]Jackdaw jobs directory does not exist![/red]")
+        print("[red]Jackdaw jobs directory does not exist!")
         raise FileNotFoundError
 
     jobs = os.listdir(jobs_dir)
@@ -185,7 +185,7 @@ def get_raw_job_config(job_dir: Path) -> str:
     """
     Return the raw job config of a job at a given path.
     """
-    config_path = os.path.join(job_dir, "jackdaw.yml")
+    config_path = os.path.join(job_dir, "config.yml")
     if not os.path.isfile(config_path):
         print("[red]Failed to load config file.")
         logger.error("Failed to load the config file")
@@ -205,7 +205,7 @@ def get_raw_job_script(job_dir: Path) -> str:
     """
     Return the raw script of a job at a given path.
     """
-    config_path = os.path.join(job_dir, "jackdaw.yml")
+    config_path = os.path.join(job_dir, "config.yml")
     relative_script_path = parse_job_file(Path(config_path)).entrypoint.name
     script_path = os.path.join(job_dir, relative_script_path)
 
@@ -232,7 +232,7 @@ def setup_job_directory(job_data: JobData, config_path: Path):
     try:
         temp_dir = os.path.join(base_dir, "temp/")
         os.mkdir(temp_dir)
-        shutil.copyfile(config_path, os.path.join(temp_dir, "jackdaw.yml"))
+        shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
         shutil.copyfile(
             job_data.entrypoint, os.path.join(temp_dir, job_data.entrypoint.name)
         )
@@ -266,7 +266,7 @@ def validate_job_config(job_data: JobData, config_path: Path):
         or Path(job_data.version).parent != Path(".")
         or job_data.version in (".", "..")
     ):
-        print("[red]Job name and version must be single path components.[/red]")
+        print("[red]Job name and version must be single path components.")
         raise ValueError
 
     for path in (job_data.entrypoint, job_data.runtime_dependencies):

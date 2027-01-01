@@ -27,8 +27,7 @@ logger = logging.getLogger("cli")
 @jobs_app.command()
 def create_job(path: Path):
     """
-    Create a job using the metadata stored in a jackdaw.yaml file.
-    The path should point to the jackdaw.yaml file.
+    Create a job using the metadata stored in a yaml file.
     """
     try:
         job_data = parse_job_file(path)
@@ -42,7 +41,7 @@ def create_job(path: Path):
 
     setup_job_directory(job_data, path)
 
-    print("[green]The jackdaw job has been created.[/green]")
+    print(f"[green]The {job_data.name} {job_data.version} job has been created.")
 
 
 @jobs_app.command()
@@ -51,16 +50,16 @@ def get_jobs():
     Get summaries of all jobs currently stored by jackdaw.
     """
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         return
     if not os.path.exists(jobs_dir):
-        print("[red]Jackdaw jobs directory does not exist![/red]")
+        print("[red]Jackdaw jobs directory does not exist!")
         return
     jobs = os.listdir(jobs_dir)
 
     table = Table("Name", "Versions")
     for job_name in jobs:
-        job_dir = os.path.join(jobs_dir, job_name + "/")
+        job_dir = os.path.join(jobs_dir, job_name)
         versions = os.listdir(job_dir)
         table.add_row(job_name, ", ".join(versions))
 
@@ -105,7 +104,7 @@ def get_job_details(name: str, version: str | None = None):
     except FileNotFoundError:
         return
 
-    with open(os.path.join(job_dir, "jackdaw.yml"), "r") as file:
+    with open(os.path.join(job_dir, "config.yml"), "r") as file:
         print(Panel(file.read()))
 
 

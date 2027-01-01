@@ -35,12 +35,12 @@ def get_log_files() -> list[str]:
     Log files are ordered from youngest -> oldest.
     """
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
         raise FileNotFoundError
 
     log_path = os.path.join(base_dir, "logs/")
     if not os.path.exists(log_path):
-        print("[red]Jackdaw log directory does not exist![/red]")
+        print("[red]Jackdaw log directory does not exist!")
         raise FileNotFoundError
 
     log_files = [f for f in os.listdir(log_path)]

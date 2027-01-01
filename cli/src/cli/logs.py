@@ -21,7 +21,7 @@ def get_logs(days: int = 1, max: int = 0):
         log_files = get_log_files()
     except FileNotFoundError:
         return
-    if days != 0:
+    if days > 0:
         log_files = log_files[-days:]
 
     logged = 0
@@ -32,7 +32,7 @@ def get_logs(days: int = 1, max: int = 0):
             with open(filepath, "r") as log_file:
                 raw_logs = log_file.readlines()
         except OSError:
-            print("[red]Jackdaw log directory was changed during execution![/red]")
+            print("[red]Jackdaw log directory was changed during execution!")
             return
 
         for log in reversed(raw_logs):
@@ -53,4 +53,4 @@ def wipe_logs(days: int = 0):
     except FileNotFoundError:
         return
 
-    print(f"[green]Removed all logs from before {days} days ago.[/green]")
+    print(f"[green]Removed all logs from before {days} days ago.")

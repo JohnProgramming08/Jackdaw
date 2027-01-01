@@ -20,30 +20,30 @@ def init():
     Create the jackdaw project directory and all subdirectories.
     """
     try:
-        os.makedirs(os.path.join(base_dir))
+        os.makedirs(base_dir)
         os.makedirs(os.path.join(base_dir, "jobs/"))
         os.makedirs(os.path.join(base_dir, "logs/"))
         with open(os.path.join(base_dir, "config.json"), "w"):
             pass
 
     except OSError:
-        print("[red]Jackdaw project already initialized![/red]")
+        print("[red]Jackdaw project already initialized!")
         logger.error("Failed jackdaw project initialization")
         return
 
-    print("[green]Jackdaw project initialized![/green]")
+    print("[green]Jackdaw project initialized!")
 
 
-@config_app.command("del")
+@config_app.command("delete")
 def delete():
     """
     Delete the jackdaw project directory and all subdirectories.
     """
     try:
         shutil.rmtree(base_dir)
-        print("[green]Jackdaw project deleted![/green]")
+        print("[green]Jackdaw project deleted!")
     except FileNotFoundError:
-        print("[red]Jackdaw project not initialized![/red]")
+        print("[red]Jackdaw project not initialized!")
 
 
 class LoggingLevel(Enum):
