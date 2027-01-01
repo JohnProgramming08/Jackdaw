@@ -1,5 +1,3 @@
-from curses import version
-from cmath import log
 import logging
 import os
 import shutil
