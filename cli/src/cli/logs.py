@@ -1,12 +1,11 @@
 import os
-from pathlib import Path
 
 import typer
 from rich import print
 
+from cli.constants import BASE_DIR
 from cli.helpers.logs import clean_log_files, format_log, get_log_files
 
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logs_app = typer.Typer()
 
 
@@ -25,7 +24,7 @@ def get_logs(days: int = 1, max: int = 0):
         log_files = log_files[-days:]
 
     logged = 0
-    log_path = os.path.join(base_dir, "logs/")
+    log_path = os.path.join(BASE_DIR, "logs/")
     for file in log_files:
         filepath = os.path.join(log_path, file)
         try:

@@ -8,6 +8,7 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
+from cli.constants import BASE_DIR, JOBS_DIR
 from cli.helpers.jobs import (
     differences_table,
     get_job_path,
@@ -19,8 +20,6 @@ from cli.helpers.jobs import (
 )
 
 jobs_app = typer.Typer()
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
-jobs_dir = os.path.join(base_dir, "jobs/")
 logger = logging.getLogger("cli")
 
 
@@ -49,17 +48,17 @@ def get_jobs():
     """
     Get summaries of all jobs currently stored by jackdaw.
     """
-    if not os.path.exists(base_dir):
+    if not os.path.exists(BASE_DIR):
         print("[red]Jackdaw project not initialized!")
         return
-    if not os.path.exists(jobs_dir):
+    if not os.path.exists(JOBS_DIR):
         print("[red]Jackdaw jobs directory does not exist!")
         return
-    jobs = os.listdir(jobs_dir)
+    jobs = os.listdir(JOBS_DIR)
 
     table = Table("Name", "Versions")
     for job_name in jobs:
-        job_dir = os.path.join(jobs_dir, job_name)
+        job_dir = os.path.join(JOBS_DIR, job_name)
         versions = os.listdir(job_dir)
         table.add_row(job_name, ", ".join(versions))
 

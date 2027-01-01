@@ -2,15 +2,15 @@ import logging
 import os
 import shutil
 from enum import Enum
-from pathlib import Path
 
 import typer
 from rich import print
 
+from cli.constants import BASE_DIR
+
 from .helpers.config import get_config_data, write_config_data
 
 config_app = typer.Typer()
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logger = logging.getLogger("cli")
 
 
@@ -20,10 +20,10 @@ def init():
     Create the jackdaw project directory and all subdirectories.
     """
     try:
-        os.makedirs(base_dir)
-        os.makedirs(os.path.join(base_dir, "jobs/"))
-        os.makedirs(os.path.join(base_dir, "logs/"))
-        with open(os.path.join(base_dir, "config.json"), "w"):
+        os.makedirs(BASE_DIR)
+        os.makedirs(os.path.join(BASE_DIR, "jobs/"))
+        os.makedirs(os.path.join(BASE_DIR, "logs/"))
+        with open(os.path.join(BASE_DIR, "config.json"), "w"):
             pass
 
     except OSError:
@@ -40,7 +40,7 @@ def delete():
     Delete the jackdaw project directory and all subdirectories.
     """
     try:
-        shutil.rmtree(base_dir)
+        shutil.rmtree(BASE_DIR)
         print("[green]Jackdaw project deleted!")
     except FileNotFoundError:
         print("[red]Jackdaw project not initialized!")
