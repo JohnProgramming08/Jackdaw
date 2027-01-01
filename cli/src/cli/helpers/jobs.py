@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from cli.constants import ERRORS
+from cli.constants import ERRORS, LOGS_DIR
 from pydantic import BaseModel
 from rich import print
 from rich.panel import Panel
@@ -33,7 +33,6 @@ class JobData(BaseModel):
 
     entrypoint: Path
     args: list | None
-    output: Path | None
     timeout_seconds: int
 
     max_retries: int
@@ -50,15 +49,16 @@ def parse_job_file(path: Path) -> JobData:
         raise FileNotFoundError
     elif not os.path.exists(jobs_dir):
         print(ERRORS.NO_JOBS_DIRECTORY)
-        logger.error("Failed job file parsing, no jackdaw jobs directory")
+        if os.path.exists(LOGS_DIR):
+            logger.error("Failed job config file parsing: No jackdaw jobs directory")
         raise FileNotFoundError
     elif not os.path.isfile(path):
-        print("[red]The given path to the job definition file does not exist!")
-        logger.error("Failed job file parsing, job definition path invalid")
+        print("[red]The given path to the job config file does not exist!")
+        logger.error("Failed job config file parsing: Job config path invalid")
         raise FileNotFoundError
     elif path.name.split(".")[-1] not in ["yml", "yaml"]:
-        print("[red]The given job definition file is not in yaml format!")
-        logger.error("Failed job file parsing, file is not in yaml format")
+        print("[red]The given job config file is not in yaml format!")
+        logger.error("Failed job config file parsing: File is not in yaml format")
         raise ValueError
 
     # Parse the confirmed yaml file
@@ -75,7 +75,6 @@ def parse_job_file(path: Path) -> JobData:
             runtime_dependencies=data["runtime"].get("dependencies"),
             entrypoint=data["entrypoint"],
             args=data.get("args"),
-            output=data.get("output"),
             timeout_seconds=data["timeout_seconds"],
             max_retries=data["retry"]["max_retries"],
             retry_delay_seconds=data["retry"]["delay_seconds"],
@@ -83,12 +82,12 @@ def parse_job_file(path: Path) -> JobData:
 
     except (KeyError, TypeError, yaml.YAMLError) as e:
         print("[red]The yaml file provided is not correct.")
-        logger.error(f"Failed to parse the job definition file given, {e}")
+        logger.error(f"Failed to parse job config file: {e}")
         raise KeyError
 
-    except OSError:
-        print("[red]There was an error reading the job definition file.")
-        logger.error("Failed to read the job definition file")
+    except OSError as e:
+        print("[red]There was an error reading the job config file.")
+        logger.error(f"Failed to read the job config file: {e}")
         raise OSError
 
 
@@ -103,6 +102,8 @@ def get_job_path(name: str, version: str | None = None) -> str:
         raise FileNotFoundError
     if not os.path.exists(jobs_dir):
         print(ERRORS.NO_JOBS_DIRECTORY)
+        if os.path.exists(LOGS_DIR):
+            logger.error("Failed to get the job path: jobs directory does not exist")
         raise FileNotFoundError
 
     jobs = os.listdir(jobs_dir)
@@ -110,18 +111,19 @@ def get_job_path(name: str, version: str | None = None) -> str:
         job_dir = os.path.join(jobs_dir, jobs[jobs.index(name)])
     except ValueError:
         print(f"[red]Job {name} does not exist")
+        logger.error(f"Failed to get job path: Job {name} does not exist")
         raise FileNotFoundError
 
     if version is not None:
         if Path(version).parent != Path(".") or version in (".", ".."):
             print(f"[red]Job {name} {version} does not exist.")
-            logger.error(f"Failed to fetch job: {name} {version}")
+            logger.error(f"Failed to fetch job {name} {version}: invalid name/version")
             raise FileNotFoundError
 
         version_dir = os.path.join(job_dir, version)
         if not os.path.exists(version_dir):
             print(f"[red]Job {name} {version} does not exist.")
-            logger.error(f"Failed to fetch job: {name} {version}")
+            logger.error(f"Failed to fetch job {name} {version}: job does not exist")
             raise FileNotFoundError
 
         return version_dir
@@ -169,6 +171,7 @@ def differences_table(texts: list[str], headers: tuple[str, str]) -> Table:
     Each pair is formatted to highlight differences.
     """
     if len(texts) % 2 != 0:
+        logger.error("Failed to produce differences table: Odd length of texts given")
         raise ValueError
 
     table = Table.grid(expand=True)
@@ -189,16 +192,16 @@ def get_raw_job_config(job_dir: Path) -> str:
     config_path = os.path.join(job_dir, "config.yml")
     if not os.path.isfile(config_path):
         print("[red]Failed to load config file.")
-        logger.error("Failed to load the config file")
+        logger.error(f"Failed to load job config file: {config_path} is not a file")
         raise FileNotFoundError
 
     try:
         with open(config_path, "r") as file:
             return file.read()
 
-    except OSError:
+    except OSError as e:
         print("[red]Failed to load config file")
-        logger.error("Failed to load the config file")
+        logger.error(f"Failed to load job config file: {e}")
         raise OSError
 
 
@@ -212,16 +215,16 @@ def get_raw_job_script(job_dir: Path) -> str:
 
     if not os.path.isfile(script_path):
         print("[red]Failed to load script file.")
-        logger.error("Failed to load the script file")
+        logger.error(f"Failed to load job script file: {script_path} is not a file")
         raise FileNotFoundError
 
     try:
         with open(script_path, "r") as file:
             return file.read()
 
-    except OSError:
+    except OSError as e:
         print("[red]Failed to load script file")
-        logger.error("Failed to load the script file")
+        logger.error(f"Failed to load job script file: {e}")
         raise OSError
 
 
@@ -268,7 +271,7 @@ def validate_job_config(job_data: JobData, config_path: Path):
         or job_data.version in (".", "..")
     ):
         print("[red]Job name and version must be single path components.")
-        raise ValueError
+        raise ValueError("Job name and version must be single path components")
 
     for path in (job_data.entrypoint, job_data.runtime_dependencies):
         if path is None:
@@ -276,24 +279,24 @@ def validate_job_config(job_data: JobData, config_path: Path):
 
         if os.path.isabs(path):
             print("[red]File paths must be relative.")
-            raise ValueError
+            raise ValueError("File paths must be relative")
         if path.resolve().parent != config_path.resolve().parent:
             print("[red]File paths must be in the same directory as the config file.")
-            raise ValueError
+            raise ValueError("File paths must be in same directory as the config file")
 
     if job_data.entrypoint == job_data.runtime_dependencies:
         print("[red]Job entrypoint and dependencies files must be different.")
-        raise ValueError
+        raise ValueError("Job entrypoint and dependencies files must be different")
 
     # Ensure relevant files exist
     if not os.path.isfile(os.path.join(Path.cwd(), job_data.entrypoint)):
         print("[red]Invalid entrypoint to job.")
-        logger.error("Failed creating a job, invalid entrypoint")
-        raise FileNotFoundError
+        raise FileNotFoundError(f"Entrypoint {job_data.entrypoint} does not exist")
 
     if job_data.runtime_dependencies is not None and not os.path.isfile(
         os.path.join(Path.cwd(), job_data.runtime_dependencies)
     ):
         print("[red]Invalid dependencies file")
-        logger.error("Failed creating a job, invalid dependencies file")
-        raise FileNotFoundError
+        raise FileNotFoundError(
+            f"Dependencies file {job_data.runtime_dependencies} does not exist"
+        )

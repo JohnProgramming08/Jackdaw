@@ -27,11 +27,11 @@ def init():
             pass
 
     except OSError:
-        print("[red]Jackdaw project already initialized!")
-        logger.error("Failed jackdaw project initialization")
+        print(ERRORS.JACKDAW_UNINITIALISED)
+        logger.error("Failed jackdaw project initialisation: Already initialised")
         raise typer.Exit(code=1)
 
-    print("[green]Jackdaw project initialized!")
+    print("[green]Jackdaw project initialised!")
 
 
 @config_app.command("delete")

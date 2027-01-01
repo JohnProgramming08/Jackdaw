@@ -8,7 +8,7 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
-from cli.constants import BASE_DIR, ERRORS, JOBS_DIR
+from cli.constants import BASE_DIR, ERRORS, JOBS_DIR, LOGS_DIR
 from cli.helpers.jobs import (
     differences_table,
     get_job_path,
@@ -35,7 +35,8 @@ def create_job(path: Path):
 
     try:
         validate_job_config(job_data, path)
-    except (ValueError, FileNotFoundError):
+    except (ValueError, FileNotFoundError) as e:
+        logger.error(f"Failed creating a jackdaw job: {e}")
         raise typer.Exit(code=1)
 
     setup_job_directory(job_data, path)
@@ -53,6 +54,8 @@ def get_jobs():
         raise typer.Exit(code=1)
     if not os.path.exists(JOBS_DIR):
         print(ERRORS.NO_JOBS_DIRECTORY)
+        if os.path.exists(LOGS_DIR):
+            logger.error("failed getting job summaries: no job directory")
         raise typer.Exit(code=1)
     jobs = os.listdir(JOBS_DIR)
 

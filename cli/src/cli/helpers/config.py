@@ -35,7 +35,7 @@ def get_config_data() -> ConfigData:
 
     except OSError as e:
         print("[red]Failed to fetch config data from disk.")
-        logger.error("Failed fetching config data")
+        logger.error(f"Failed fetching jackdaw config data: {e}")
         raise OSError(e)
 
 
@@ -57,7 +57,7 @@ def write_config_data(data: ConfigData):
 
     except (AssertionError, OSError) as e:
         print("[red]Failed to write config data to disk.")
-        logger.error("Failed saving config data")
+        logger.error(f"Failed saving jackdaw config data: {e}")
         if isinstance(e, AssertionError):
             raise AssertionError(e)  # noqa: TRY004
         raise OSError(e)
