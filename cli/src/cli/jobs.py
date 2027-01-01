@@ -41,6 +41,7 @@ def create_job(path: Path):
 
     setup_job_directory(job_data, path)
 
+    logger.info(f"Jackdaw job {job_data.name} {job_data.version} created")
     print(f"[green]The {job_data.name} {job_data.version} job has been created.")
 
 
@@ -65,6 +66,7 @@ def get_jobs():
         versions = os.listdir(job_dir)
         table.add_row(job_name, ", ".join(versions))
 
+    logger.info("All jackdaw jobs listed")
     print(table)
 
 
@@ -88,6 +90,7 @@ def delete_job(name: str, version: str | None = None):
     else:
         message = f"Job {name} has been deleted."
 
+    logger.info(f"Jackdaw job {name} {version} deleted")
     print(f"[green]{message}")
 
 
@@ -109,6 +112,8 @@ def get_job_details(name: str, version: str | None = None):
     with open(os.path.join(job_dir, "config.yml"), "r") as file:
         print(Panel(file.read()))
 
+    logger.info(f"Job {name} {version} details accessed")
+
 
 @jobs_app.command()
 def compare_versions(name: str, version1: str, version2: str):
@@ -125,4 +130,5 @@ def compare_versions(name: str, version1: str, version2: str):
     except (FileNotFoundError, OSError):
         raise typer.Exit(code=1)
 
+    logger.info(f"Comparison table made for job {name}: {version1}, {version2}")
     print(differences_table([config1, config2, script1, script2], (version1, version2)))
