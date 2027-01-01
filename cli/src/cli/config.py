@@ -27,7 +27,7 @@ def init():
             pass
 
     except OSError:
-        print(ERRORS.JACKDAW_UNINITIALISED)
+        print("[red]Jackdaw project already initialised!")
         logger.error("Failed jackdaw project initialisation: Already initialised")
         raise typer.Exit(code=1)
 
