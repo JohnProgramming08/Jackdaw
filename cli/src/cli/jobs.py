@@ -8,7 +8,7 @@ from rich import print
 from rich.panel import Panel
 from rich.table import Table
 
-from cli.constants import BASE_DIR, JOBS_DIR
+from cli.constants import BASE_DIR, JOBS_DIR, ERRORS
 from cli.helpers.jobs import (
     differences_table,
     get_job_path,
@@ -49,10 +49,10 @@ def get_jobs():
     Get summaries of all jobs currently stored by jackdaw.
     """
     if not os.path.exists(BASE_DIR):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         return
     if not os.path.exists(JOBS_DIR):
-        print("[red]Jackdaw jobs directory does not exist!")
+        print(ERRORS.NO_JOBS_DIRECTORY)
         return
     jobs = os.listdir(JOBS_DIR)
 

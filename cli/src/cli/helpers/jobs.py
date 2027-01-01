@@ -1,3 +1,4 @@
+from cli.constants import ERRORS
 import logging
 import os
 import shutil
@@ -45,10 +46,10 @@ def parse_job_file(path: Path) -> JobData:
     """
     # Ensure necessary paths exist
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
     elif not os.path.exists(jobs_dir):
-        print("[red]Jackdaw jobs directory does not exist!")
+        print(ERRORS.NO_JOBS_DIRECTORY)
         logger.error("Failed job file parsing, no jackdaw jobs directory")
         raise FileNotFoundError
     elif not os.path.isfile(path):
@@ -81,12 +82,12 @@ def parse_job_file(path: Path) -> JobData:
         )
 
     except (KeyError, TypeError, yaml.YAMLError) as e:
-        print("[red]The yaml file provided is not correct.[/red]")
+        print("[red]The yaml file provided is not correct.")
         logger.error(f"Failed to parse the job definition file given, {e}")
         raise KeyError
 
     except OSError:
-        print("[red]There was an error reading the job definition file.[/red]")
+        print("[red]There was an error reading the job definition file.")
         logger.error("Failed to read the job definition file")
         raise OSError
 
@@ -98,10 +99,10 @@ def get_job_path(name: str, version: str | None = None) -> str:
     """
     # Ensure the jackdaw project is correctly initialized
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
     if not os.path.exists(jobs_dir):
-        print("[red]Jackdaw jobs directory does not exist!")
+        print(ERRORS.NO_JOBS_DIRECTORY)
         raise FileNotFoundError
 
     jobs = os.listdir(jobs_dir)

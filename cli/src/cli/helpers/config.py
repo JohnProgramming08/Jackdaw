@@ -1,3 +1,4 @@
+from cli.constants import ERRORS
 import json
 import logging
 import os
@@ -21,7 +22,7 @@ def get_config_data() -> ConfigData:
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
 
     try:
@@ -44,7 +45,7 @@ def write_config_data(data: ConfigData):
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
 
     try:

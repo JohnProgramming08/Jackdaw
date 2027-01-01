@@ -6,7 +6,7 @@ from enum import Enum
 import typer
 from rich import print
 
-from cli.constants import BASE_DIR
+from cli.constants import BASE_DIR, ERRORS
 
 from .helpers.config import get_config_data, write_config_data
 
@@ -43,7 +43,7 @@ def delete():
         shutil.rmtree(BASE_DIR)
         print("[green]Jackdaw project deleted!")
     except FileNotFoundError:
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
 
 
 class LoggingLevel(Enum):

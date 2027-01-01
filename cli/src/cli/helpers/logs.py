@@ -1,3 +1,4 @@
+from cli.constants import ERRORS
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -35,7 +36,7 @@ def get_log_files() -> list[str]:
     Log files are ordered from youngest -> oldest.
     """
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized!")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
 
     log_path = os.path.join(base_dir, "logs/")
