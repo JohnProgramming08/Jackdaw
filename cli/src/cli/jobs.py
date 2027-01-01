@@ -1,3 +1,5 @@
+from curses import version
+from cmath import log
 import logging
 import os
 import shutil
@@ -28,6 +30,9 @@ def create_job(path: Path):
     """
     Create a job using the metadata stored in a yaml file.
     """
+    if os.path.exists(LOGS_DIR):
+        logger.debug(f"create_job(path: {path})")
+
     try:
         job_data = parse_job_file(path)
     except (ValueError, OSError, KeyError, FileNotFoundError):
@@ -50,6 +55,9 @@ def get_jobs():
     """
     Get summaries of all jobs currently stored by jackdaw.
     """
+    if os.path.exists(LOGS_DIR):
+        logger.debug("get_jobs()")
+
     if not os.path.exists(BASE_DIR):
         print(ERRORS.JACKDAW_UNINITIALISED)
         raise typer.Exit(code=1)
@@ -76,6 +84,9 @@ def delete_job(name: str, version: str | None = None):
     Delete a specific job.
     If version is not specified then all versions will be deleted.
     """
+    if os.path.exists(LOGS_DIR):
+        logger.debug(f"delete_job(name: {name}, version: {version})")
+
     try:
         job_dir = get_job_path(name, version)
     except FileNotFoundError:
@@ -100,6 +111,9 @@ def get_job_details(name: str, version: str | None = None):
     Get all of the metadata stored by jackdaw about a specific job.
     Defaults to the lexicographically latest version.
     """
+    if os.path.exists(LOGS_DIR):
+        logger.debug(f"get_job_details(name: {name}, version: {version})")
+
     try:
         job_dir = get_job_path(name, version)
         if version is None:
@@ -120,6 +134,11 @@ def compare_versions(name: str, version1: str, version2: str):
     """
     Show the differences between each version of a given job.
     """
+    if os.path.exists(LOGS_DIR):
+        logger.debug(
+            f"compare_versions(name: {name}, version1: {version1}, version2: {version2})"
+        )
+
     try:
         job_dir1 = Path(get_job_path(name, version1))
         job_dir2 = Path(get_job_path(name, version2))
