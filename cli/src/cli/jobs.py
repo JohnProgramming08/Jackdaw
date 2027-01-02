@@ -27,6 +27,7 @@ logger = logging.getLogger("cli")
 def create_job(path: Path):
     """
     Create a job using the metadata stored in a yaml file.
+    You cannot create a job version that already exists.
     """
     if os.path.exists(LOGS_DIR):
         logger.debug(f"create_job(path: {path})")

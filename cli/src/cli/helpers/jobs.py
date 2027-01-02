@@ -1,3 +1,4 @@
+import random
 import logging
 import os
 import shutil
@@ -6,14 +7,11 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from cli.constants import ERRORS, LOGS_DIR
+from cli.constants import BASE_DIR, ERRORS, LOGS_DIR, JOBS_DIR
 from pydantic import BaseModel
 from rich import print
 from rich.panel import Panel
 from rich.table import Table
-
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
-jobs_dir = os.path.join(base_dir, "jobs/")
 
 logger = logging.getLogger("cli")
 
@@ -44,10 +42,10 @@ def parse_job_file(path: Path) -> JobData:
     Parse a given yaml job file and return all of the job metadata.
     """
     # Ensure necessary paths exist
-    if not os.path.exists(base_dir):
+    if not os.path.exists(BASE_DIR):
         print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
-    elif not os.path.exists(jobs_dir):
+    elif not os.path.exists(JOBS_DIR):
         print(ERRORS.NO_JOBS_DIRECTORY)
         if os.path.exists(LOGS_DIR):
             logger.error("Failed job config file parsing: No jackdaw jobs directory")
@@ -97,18 +95,18 @@ def get_job_path(name: str, version: str | None = None) -> str:
     If no version is specified then the lexicographically latest version is chosen.
     """
     # Ensure the jackdaw project is correctly initialized
-    if not os.path.exists(base_dir):
+    if not os.path.exists(BASE_DIR):
         print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
-    if not os.path.exists(jobs_dir):
+    if not os.path.exists(JOBS_DIR):
         print(ERRORS.NO_JOBS_DIRECTORY)
         if os.path.exists(LOGS_DIR):
             logger.error("Failed to get the job path: jobs directory does not exist")
         raise FileNotFoundError
 
-    jobs = os.listdir(jobs_dir)
+    jobs = os.listdir(JOBS_DIR)
     try:
-        job_dir = os.path.join(jobs_dir, jobs[jobs.index(name)])
+        job_dir = os.path.join(JOBS_DIR, jobs[jobs.index(name)])
     except ValueError:
         print(f"[red]Job {name} does not exist")
         logger.error(f"Failed to get job path: Job {name} does not exist")
@@ -234,7 +232,7 @@ def setup_job_directory(job_data: JobData, config_path: Path):
     """
     # Copy relevant files to temp directory
     try:
-        temp_dir = os.path.join(base_dir, "temp/")
+        temp_dir = os.path.join(BASE_DIR, str(random.randint(100000, 999999)))
         parent_dir = config_path.resolve().parent
         os.mkdir(temp_dir)
         shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
@@ -249,11 +247,10 @@ def setup_job_directory(job_data: JobData, config_path: Path):
             )
 
         # Copy files from temp directory to job directory and clean up
-        job_dir = os.path.join(jobs_dir, job_data.name + "/", job_data.version + "/")
-        if os.path.exists(job_dir):
-            shutil.rmtree(job_dir)
-
-        shutil.copytree(temp_dir, job_dir)
+        job_dir = os.path.join(JOBS_DIR, job_data.name, job_data.version)
+        if not os.path.exists(Path(job_dir).parent):
+            os.mkdir(Path(job_dir).parent)
+        os.rename(temp_dir, job_dir)
 
     finally:
         if os.path.exists(temp_dir):
@@ -304,3 +301,8 @@ def validate_job_config(job_data: JobData, config_path: Path):
         raise FileNotFoundError(
             f"Dependencies file {job_data.runtime_dependencies} does not exist"
         )
+
+    # Ensure the job doesn't already exist
+    if os.path.exists(os.path.join(BASE_DIR, job_data.name, job_data.version)):
+        print(f"[red]Job {job_data.name} {job_data.version} already exists")
+        raise ValueError(f"Job {job_data.name} {job_data.version} already exists")
