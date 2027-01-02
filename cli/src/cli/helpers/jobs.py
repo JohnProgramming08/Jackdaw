@@ -234,7 +234,6 @@ def setup_job_directory(job_data: JobData, config_path: Path):
     try:
         temp_dir = tempfile.mkdtemp(dir=BASE_DIR)
         parent_dir = config_path.resolve().parent
-        os.mkdir(temp_dir)
         shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
         entrypoint_path = os.path.join(parent_dir, job_data.entrypoint.name)
         shutil.copyfile(
