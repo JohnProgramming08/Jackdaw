@@ -1,12 +1,11 @@
 import os
-from pathlib import Path
 
 import typer
 from rich import print
 
+from cli.constants import BASE_DIR
 from cli.helpers.logs import clean_log_files, format_log, get_log_files
 
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logs_app = typer.Typer()
 
 
@@ -20,20 +19,20 @@ def get_logs(days: int = 1, max: int = 0):
     try:
         log_files = get_log_files()
     except FileNotFoundError:
-        return
-    if days != 0:
+        raise typer.Exit(code=1)
+    if days > 0:
         log_files = log_files[-days:]
 
     logged = 0
-    log_path = os.path.join(base_dir, "logs/")
+    log_path = os.path.join(BASE_DIR, "logs/")
     for file in log_files:
         filepath = os.path.join(log_path, file)
         try:
             with open(filepath, "r") as log_file:
                 raw_logs = log_file.readlines()
         except OSError:
-            print("[red]Jackdaw log directory was changed during execution![/red]")
-            return
+            print("[red]Jackdaw log directory was changed during execution!")
+            raise typer.Exit(code=1)
 
         for log in reversed(raw_logs):
             print(format_log(log))
@@ -51,6 +50,6 @@ def wipe_logs(days: int = 0):
     try:
         clean_log_files(days)
     except FileNotFoundError:
-        return
+        raise typer.Exit(code=1)
 
-    print(f"[green]Removed all logs from before {days} days ago.[/green]")
+    print(f"[green]Removed all logs from before {days} days ago.")

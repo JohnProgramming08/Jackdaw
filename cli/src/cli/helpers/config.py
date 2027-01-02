@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 
+from cli.constants import ERRORS
 from pydantic import BaseModel
 from rich import print
 
@@ -21,7 +22,7 @@ def get_config_data() -> ConfigData:
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
 
     try:
@@ -33,8 +34,8 @@ def get_config_data() -> ConfigData:
             )
 
     except OSError as e:
-        print("[red]Failed to fetch config data from disk.[/red]")
-        logger.error("Failed fetching config data")
+        print("[red]Failed to fetch config data from disk.")
+        logger.error(f"Failed fetching jackdaw config data: {e}")
         raise OSError(e)
 
 
@@ -44,7 +45,7 @@ def write_config_data(data: ConfigData):
     """
     config_path = os.path.join(base_dir, "config.json")
     if not os.path.exists(base_dir):
-        print("[red]Jackdaw project not initialized![/red]")
+        print(ERRORS.JACKDAW_UNINITIALISED)
         raise FileNotFoundError
 
     try:
@@ -52,11 +53,11 @@ def write_config_data(data: ConfigData):
             data_to_write = json.dumps(dict(data), indent=4)
             written_chars = file.write(data_to_write)
             assert written_chars == len(data_to_write)
-            print("[green]Jackdaw config written to disk.[/green]")
+            print("[green]Jackdaw config written to disk.")
 
     except (AssertionError, OSError) as e:
-        print("[red]Failed to write config data to disk.[/red]")
-        logger.error("Failed saving config data")
+        print("[red]Failed to write config data to disk.")
+        logger.error(f"Failed saving jackdaw config data: {e}")
         if isinstance(e, AssertionError):
             raise AssertionError(e)  # noqa: TRY004
         raise OSError(e)

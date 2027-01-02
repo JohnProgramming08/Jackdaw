@@ -1,9 +1,9 @@
 import logging
 import os
-from pathlib import Path
 
 import typer
 
+from cli.constants import BASE_DIR, LOGS_DIR
 from cli.helpers.config import get_config_data
 from cli.helpers.logs import setup_log_file
 from cli.jobs import jobs_app
@@ -11,12 +11,8 @@ from cli.logs import logs_app
 
 from .config import config_app
 
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
-logs_dir = os.path.join(base_dir, "logs/")
-
-
 # Avoid a double error message to stdout
-if os.path.exists(base_dir) and os.path.exists(logs_dir):
+if os.path.exists(BASE_DIR) and os.path.exists(LOGS_DIR):
     config_data = get_config_data()
 
     logging.basicConfig(

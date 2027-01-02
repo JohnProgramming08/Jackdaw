@@ -2,15 +2,15 @@ import logging
 import os
 import shutil
 from enum import Enum
-from pathlib import Path
 
 import typer
 from rich import print
 
+from cli.constants import BASE_DIR, ERRORS
+
 from .helpers.config import get_config_data, write_config_data
 
 config_app = typer.Typer()
-base_dir = os.path.join(Path.cwd(), ".jackdaw/")
 logger = logging.getLogger("cli")
 
 
@@ -20,30 +20,31 @@ def init():
     Create the jackdaw project directory and all subdirectories.
     """
     try:
-        os.makedirs(os.path.join(base_dir))
-        os.makedirs(os.path.join(base_dir, "jobs/"))
-        os.makedirs(os.path.join(base_dir, "logs/"))
-        with open(os.path.join(base_dir, "config.json"), "w"):
+        os.makedirs(BASE_DIR)
+        os.makedirs(os.path.join(BASE_DIR, "jobs/"))
+        os.makedirs(os.path.join(BASE_DIR, "logs/"))
+        with open(os.path.join(BASE_DIR, "config.json"), "w"):
             pass
 
     except OSError:
-        print("[red]Jackdaw project already initialized![/red]")
-        logger.error("Failed jackdaw project initialization")
-        return
+        print("[red]Jackdaw project already initialised!")
+        logger.error("Failed jackdaw project initialisation: Already initialised")
+        raise typer.Exit(code=1)
 
-    print("[green]Jackdaw project initialized![/green]")
+    print("[green]Jackdaw project initialised!")
 
 
-@config_app.command("del")
+@config_app.command("delete")
 def delete():
     """
     Delete the jackdaw project directory and all subdirectories.
     """
     try:
-        shutil.rmtree(base_dir)
-        print("[green]Jackdaw project deleted![/green]")
+        shutil.rmtree(BASE_DIR)
+        print("[green]Jackdaw project deleted!")
     except FileNotFoundError:
-        print("[red]Jackdaw project not initialized![/red]")
+        print(ERRORS.JACKDAW_UNINITIALISED)
+        raise typer.Exit(code=1)
 
 
 class LoggingLevel(Enum):
@@ -65,7 +66,7 @@ def set_logging_level(logging_level: LoggingLevel):
         config_data.logging_level = logging_level.value
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
-        pass
+        raise typer.Exit(code=1)
 
 
 @config_app.command()
@@ -79,4 +80,4 @@ def set_log_duration(days: int):
         config_data.log_duration = days
         write_config_data(config_data)
     except (AssertionError, OSError, FileNotFoundError):
-        pass
+        raise typer.Exit(code=1)
