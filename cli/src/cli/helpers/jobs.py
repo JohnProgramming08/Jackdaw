@@ -1,13 +1,13 @@
-import random
 import logging
 import os
 import shutil
+import tempfile
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
 import yaml
-from cli.constants import BASE_DIR, ERRORS, LOGS_DIR, JOBS_DIR
+from cli.constants import BASE_DIR, ERRORS, JOBS_DIR, LOGS_DIR
 from pydantic import BaseModel
 from rich import print
 from rich.panel import Panel
@@ -232,7 +232,7 @@ def setup_job_directory(job_data: JobData, config_path: Path):
     """
     # Copy relevant files to temp directory
     try:
-        temp_dir = os.path.join(BASE_DIR, str(random.randint(100000, 999999)))
+        temp_dir = tempfile.mkdtemp(dir=BASE_DIR)
         parent_dir = config_path.resolve().parent
         os.mkdir(temp_dir)
         shutil.copyfile(config_path, os.path.join(temp_dir, "config.yml"))
@@ -303,6 +303,6 @@ def validate_job_config(job_data: JobData, config_path: Path):
         )
 
     # Ensure the job doesn't already exist
-    if os.path.exists(os.path.join(BASE_DIR, job_data.name, job_data.version)):
+    if os.path.exists(os.path.join(JOBS_DIR, job_data.name, job_data.version)):
         print(f"[red]Job {job_data.name} {job_data.version} already exists")
         raise ValueError(f"Job {job_data.name} {job_data.version} already exists")
