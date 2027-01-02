@@ -3,3 +3,4 @@
 __pycache__
 .jackdaw
 example
+.pytest_cache
